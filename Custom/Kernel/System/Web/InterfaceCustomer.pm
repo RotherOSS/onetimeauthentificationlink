@@ -4,7 +4,7 @@
 # Copyright (C) 2001-2020 OTRS AG, https://otrs.com/
 # Copyright (C) 2019-2026 Rother OSS GmbH, https://otobo.io/
 # --
-# $origin: otobo - ff9e297baf287e16071d3ac6ad7f6c13f11ac7fa - Kernel/System/Web/InterfaceCustomer.pm
+# $origin: otobo - 2c22ab9dc53065254ee1aa1634dce883324ae105 - Kernel/System/Web/InterfaceCustomer.pm
 # --
 # This program is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free Software
@@ -852,9 +852,8 @@ sub Content {    ## no critic qw(Subroutines::RequireFinalReturn)
 
         # get params
         my %GetParams;
-        for my $Entry ( @{ $ConfigObject->Get('CustomerUser')->{Map} } ) {
-            $GetParams{ $Entry->[0] } = $ParamObject->GetParam( Param => $Entry->[1] )
-                || '';
+        for my $Key (qw(Title Firstname Lastname Email)) {
+            $GetParams{"User$Key"} = $ParamObject->GetParam( Param => $Key ) || '';
         }
         $GetParams{ValidID} = 1;
 
