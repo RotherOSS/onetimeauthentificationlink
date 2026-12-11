@@ -4,7 +4,7 @@
 # Copyright (C) 2001-2020 OTRS AG, https://otrs.com/
 # Copyright (C) 2019-2026 Rother OSS GmbH, https://otobo.io/
 # --
-# $origin: otobo - deb99d60daf212ae73ec7feb78074f3f7ae563f8 - Kernel/System/Web/InterfaceCustomer.pm
+# $origin: otobo - ea910ef4468b6aa2cecaa20b5c37839c1fc03be7 - Kernel/System/Web/InterfaceCustomer.pm
 # --
 # This program is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free Software
@@ -27,7 +27,6 @@ use utf8;
 use parent qw(Plack::Component);
 
 # core modules
-use Time::HiRes ();
 
 # CPAN modules
 
@@ -327,7 +326,6 @@ sub _Content {
                         Type => 'Info',
                         What => 'Message',
                     )
-                    || $AuthObject->GetLastErrorMessage()
                     || Translatable('Login failed! Your user name or password was entered incorrectly.'),
                 LoginFailed => 1,
                 User        => $PostUser,
@@ -496,10 +494,19 @@ sub _Content {
         # redirect with new session id
         my $LayoutObject = $Kernel::OM->Get('Kernel::Output::HTML::Layout');
 
-        $LayoutObject->Redirect(
-            OP    => $Param{RequestedURL},
-            Login => 1,
-        );    # throws a Kernel::System::Web::Exception
+        if ($Param{RequestedURL} =~ /^http/ ) {
+
+            $LayoutObject->Redirect(
+                ExtURL    => $Param{RequestedURL},
+            );    # throws a Kernel::System::Web::Exception
+        }
+        else {
+
+            $LayoutObject->Redirect(
+                OP    => $Param{RequestedURL},
+                Login => 1,
+            );    # throws a Kernel::System::Web::Exception
+        }
     }
 
     # logout
@@ -787,9 +794,8 @@ sub _Content {
 
         # get params
         my %GetParams;
-        for my $Entry ( @{ $ConfigObject->Get('CustomerUser')->{Map} } ) {
-            $GetParams{ $Entry->[0] } = $ParamObject->GetParam( Param => $Entry->[1] )
-                || '';
+        for my $Key (qw(Title Firstname Lastname Email)) {
+            $GetParams{"User$Key"} = $ParamObject->GetParam( Param => $Key ) || '';
         }
         $GetParams{ValidID} = 1;
 
